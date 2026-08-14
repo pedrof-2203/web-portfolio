@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 
 /* ---------------------------------------------------------
@@ -13,12 +13,10 @@ import { ref, computed, onMounted, onBeforeUnmount } from "vue";
    signal  #E8B85C  single accent (amber "compiled" signal)
 --------------------------------------------------------- */
 
-const mobileMenuOpen = ref(false);
+type Language = "en" | "pt";
 
-/* ---------------------------------------------------------
-   i18n
---------------------------------------------------------- */
-const lang = ref("en");
+const mobileMenuOpen = ref(false);
+const lang = ref<Language>("en");
 
 function toggleLang() {
   lang.value = lang.value === "en" ? "pt" : "en";
@@ -103,7 +101,7 @@ const ui = {
 
 const t = computed(() => ui[lang.value]);
 
-function scrollToSection(id) {
+function scrollToSection(id: string) {
   mobileMenuOpen.value = false;
   const el = document.getElementById(id);
   if (!el) return;
@@ -118,13 +116,13 @@ const timeline = [
     role: { en: "Full-Stack Developer", pt: "Desenvolvedor Full-Stack" },
     description: {
       en: "Built and maintained an e-commerce platform, connecting a unified database to multiple platforms.",
-      pt: "Construiu e manteve uma plataforma de e-commerce, conectando uma base de dados unificada a múltiplas plataformas."
+      pt: "Construiu e manteve uma plataforma de e-commerce, conectando uma base de dados unificada a múltiplas plataformas.",
     },
     points: {
       en: [
         "Built integrations for the biggest players in the e-commerce industry",
         "Optimized high-traffic queries and background jobs to keep sync latency low",
-        "Implemented LLM-assisted workflows to speed up catalog management"
+        "Implemented LLM-assisted workflows to speed up catalog management",
       ],
       pt: [
         "Construiu integrações para os maiores nomes da indústria de e-commerce",
@@ -165,12 +163,7 @@ const timeline = [
         "Trabalhou diretamente com clientes não técnicos para traduzir necessidades de negócio em software funcional",
       ],
     },
-    stack: [
-      "PHP",
-      "Laravel",
-      "JavaScript",
-      "Bootstrap",
-    ],
+    stack: ["PHP", "Laravel", "JavaScript", "Bootstrap"],
   },
 ];
 
@@ -345,7 +338,6 @@ const localizedProjects = computed(() =>
     name: project.name,
     stack: project.stack,
     repo: project.repo,
-    demo: project.demo,
     description: project.description[lang.value],
     features: project.features[lang.value],
   })),
@@ -354,7 +346,7 @@ const localizedProjects = computed(() =>
 /* Scroll-reveal: always attaches an observer, but respects
    prefers-reduced-motion via the motion-reduce: transition
    utilities on the elements themselves (instant, no animation). */
-let observer;
+let observer: IntersectionObserver | undefined;
 onMounted(() => {
   const targets = document.querySelectorAll("[data-reveal]");
   observer = new IntersectionObserver(
@@ -363,13 +355,13 @@ onMounted(() => {
         if (entry.isIntersecting) {
           entry.target.classList.add("opacity-100", "translate-y-0");
           entry.target.classList.remove("opacity-0", "translate-y-4");
-          observer.unobserve(entry.target);
+          observer?.unobserve(entry.target);
         }
       });
     },
     { threshold: 0.15 },
   );
-  targets.forEach((t) => observer.observe(t));
+  targets.forEach((t) => observer?.observe(t));
 });
 onBeforeUnmount(() => observer && observer.disconnect());
 </script>
@@ -863,11 +855,6 @@ onBeforeUnmount(() => observer && observer.disconnect());
                   class="text-sm font-medium text-[#E8B85C] transition-colors hover:text-[#f0c576] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8B85C]"
                 >
                   {{ t.sourceCode }}
-                </a>
-                <a
-                  :href="project.demo"
-                  class="text-sm font-medium text-[#67717F] transition-colors hover:text-[#E7EBF0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8B85C]"
-                >
                 </a>
               </div>
             </article>
